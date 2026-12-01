@@ -2,10 +2,11 @@
 
 using namespace std;
 
-std::map<int, int> amounts;
+map<int, int> amounts;
 
 void p1() {
     vector<pair<int, int>> v;
+
     for (const auto& [key, value]: amounts) {
         v.push_back({value, key});
     }
@@ -17,6 +18,7 @@ void p1() {
 
 void p2() {
     vector<pair<int, int>> v;
+
     for (const auto& [key, value]: amounts) {
         v.push_back({value, key});
     }
