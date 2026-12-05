@@ -148,6 +148,30 @@ void p1() {
     cout << res << endl;
 }
 
+void explore(int n) {
+    for (const auto& b: buttons) {
+        int nxt = apply_op(n, b);
+        if (nxt >= 10000) {
+            continue;
+        }
+        if (possible.find(nxt) != possible.end()) {
+            continue;
+        }
+        possible.insert(nxt);
+        explore(nxt);
+    }
+}
+
+void p2() {
+    possible.insert(0);
+    explore(0);
+    unsigned long long res = 0;
+    for (const auto& e: possible) {
+        res += static_cast<unsigned long long>(e);
+    }
+    cout << res << endl;
+}
+
 int main() {
     string s;
     while (cin >> s) {
@@ -158,5 +182,5 @@ int main() {
         buttons.push_back(b);
     }
 
-    p1();
+    p2();
 }
