@@ -1,89 +1,32 @@
 #include <bits/stdc++.h>
+#include <z3++.h>
 
 using namespace std;
 
-struct At {
-    int x;
-    int y;
-};
+z3::context ctx;
+z3::solver solver(ctx);
+map<string, pair<z3::expr, z3::expr>> coords;
 
-struct From {
-    int x;
-    int y;
-    string target;
-};
-
-struct Between {
-    string fst;
-    string snd;
-};
-
-struct Direction {
-    string src;
-    enum { AT, FROM, BETWEEN } type;
-    int x;
-    int y;
-    string a;
-    string b;
-
-    Direction() {};
-    Direction(string src, Between b): src(src), type(BETWEEN), a(b.fst), b(b.snd) {}
-    Direction(string src, From f): src(src), type(FROM), x(f.x), y(f.y), a(f.target) {}
-    Direction(string src, At a): src(src), type(AT), x(a.x), y(a.y) {}
-    ~Direction() {};
-};
-
-map<string, Direction> directions;
-
-void print_dir(const string& s) {
-    Direction& dir = directions[s];
-    cout << dir.src << ": ";
-    switch (dir.type) {
-        case Direction::AT:
-            cout << "at (" << dir.x << ", " << dir.y << ")" << endl;
-            break;
-        case Direction::BETWEEN:
-            cout << "between " << dir.a << " and " << dir.b << endl;
-            break;
-        case Direction::FROM:
-            cout << "(" << dir.x << ", " << dir.x << ") from " << dir.a << endl;
-            break;
+pair<z3::expr, z3::expr> add_var(string s) {
+    if (coords.find(s) == coords.end()) {
+        string label_x = s + "_x";
+        string label_y = s + "_y";
+        coords.emplace(s, make_pair(ctx.real_const(label_x.c_str()), ctx.real_const(label_y.c_str())));
     }
-}
-
-void find(const string& s) {
-    Direction& dir = directions[s];
-    switch (dir.type) {
-        case Direction::AT:
-            return;
-        case Direction::BETWEEN: {
-            find(dir.a);
-            find(dir.b);
-            const Direction& da = directions[dir.a];
-            const Direction& db = directions[dir.b];
-            dir.type = Direction::AT;
-            dir.x = (da.x + db.x) / 2;
-            dir.y = (da.y + db.y) / 2;
-            dir.a = "";
-            dir.b = "";
-            return;
-        }
-        case Direction::FROM: {
-            find(dir.a);
-            const Direction& da = directions[dir.a];
-            dir.type = Direction::AT;
-            dir.x += da.x;
-            dir.y += da.y;
-            dir.a = "";
-            dir.b = "";
-            return;
-        }
-    }
+    pair<z3::expr, z3::expr> res = (*coords.find(s)).second;
+    return res;
 }
 
 void p1() {
-    find("SHOVEL");
-    print_dir("SHOVEL");
+    z3::model m = solver.get_model();
+    auto [x, y] = add_var("SHOVEL");
+    cout << m.eval(x) << ", " << m.eval(y) << endl;
+}
+
+void p2() {
+    z3::model m = solver.get_model();
+    auto [x, y] = add_var("X");
+    cout << m.eval(x) << ", " << m.eval(y) << endl;
 }
 
 int main() {
@@ -94,21 +37,19 @@ int main() {
         cin >> a >> b;
         if (b == "between") {
             cin >> a >> b >> b;
-            Between btw = {
-                a,
-                b
-            };
-            directions[s] = Direction(s, btw);
+            auto [sx, sy] = add_var(s);
+            auto [ax, ay] = add_var(a);
+            auto [bx, by] = add_var(b);
+            solver.add(sx * 2 == ax + bx);
+            solver.add(sy * 2 == ay + by);
         } else if (b == "at") {
             getline(cin, a, ',');
             cin >> b;
             int x = stoi(a);
             int y = stoi(b);
-            At at = {
-                x,
-                y
-            };
-            directions[s] = Direction(s, at);
+            auto [sx, sy] = add_var(s);
+            solver.add(sx == x);
+            solver.add(sy == y);
         } else {
             cin >> a >> a;
             stringstream ss(b);
@@ -118,20 +59,14 @@ int main() {
             int x = stoi(num);
             getline(ss, num, ',');
             int y = stoi(num);
-            From from = {
-                x,
-                y,
-                a
-            };
-            directions[s] = Direction(s, from);
+            auto [sx, sy] = add_var(s);
+            auto [ax, ay] = add_var(a);
+            solver.add(sx == ax + x);
+            solver.add(sy == ay + y);
         }
     }
 
-    for (const auto& [k, v]: directions) {
-        print_dir(k);
-    }
+    cout << solver.check() << endl;
 
-    cout << "===========================" << endl;
-
-    p1();
+    p2();
 }
