@@ -420,6 +420,7 @@ bool fill_2_cycles() {
                 arr[i][j] = res[1];
                 did_something = true;
                 undo_forced();
+                fill_forced();
                 continue;
             }
             undo_forced();
@@ -431,6 +432,7 @@ bool fill_2_cycles() {
                 arr[i][j] = res[0];
                 did_something = true;
                 undo_forced();
+                fill_forced();
                 continue;
             }
             undo_forced();
