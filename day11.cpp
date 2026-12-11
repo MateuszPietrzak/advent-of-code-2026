@@ -55,6 +55,135 @@ void p1() {
     cout << res << endl;
 }
 
+vector<pair<ll, ll>> coagulate(const vector<pair<ll, ll>>& v) {
+    vector<pair<ll, ll>> res{};
+    for (int i = 0; i < v.size(); i++) {
+        res.push_back(v[i]);
+        while (i < v.size() - 1 && v[i].second + 1 == v[i + 1].first) {
+            i++;
+            res[res.size() - 1].second = v[i].second;
+        }
+    }
+    return res;
+}
+
+void p2() {
+    vector<pair<ll, ll>> ths, prev;
+    ths.emplace_back(2026, 2026);
+
+    for (int i = coms.size() - 1; i >= 0; i--) {
+        prev = std::move(ths);
+        ths.clear();
+        const Command& c = coms[i];
+        for (const auto& [i, j]: prev) {
+            if (c.cond == NONE && c.op == PLUS) {
+                ths.emplace_back(i - c.val, j - c.val);
+            } else if (c.cond == NONE && c.op == MINUS) {
+                ths.emplace_back(c.val - j, c.val - i);
+            } else if (c.cond ==  GT && c.op == PLUS) {
+                ll ni = i - c.val;
+                ll nj = j - c.val;
+                set<ll> cuts;
+                cuts.insert(ni);
+                cuts.insert(nj + 1);
+                cuts.insert(i);
+                cuts.insert(j + 1);
+                cuts.insert(c.cond_v + 1);
+                vector<ll> cutsv(cuts.begin(), cuts.end());
+                for (int k = 0; k < cutsv.size() - 1; k++) {
+                    ll beg = cutsv[k];
+                    ll end = cutsv[k + 1] - 1;
+                    ll obeg = beg;
+                    ll oend = end;
+                    if (beg > c.cond_v) {
+                        beg += c.val;
+                        end += c.val;
+                    }
+                    if (beg >= i && end <= j) {
+                        ths.emplace_back(obeg, oend);
+                    }
+                }
+            } else if (c.cond == LT && c.op == PLUS) {
+                ll ni = i - c.val;
+                ll nj = j - c.val;
+                set<ll> cuts;
+                cuts.insert(ni);
+                cuts.insert(nj + 1);
+                cuts.insert(i);
+                cuts.insert(j + 1);
+                cuts.insert(c.cond_v);
+                vector<ll> cutsv(cuts.begin(), cuts.end());
+                for (int k = 0; k < cutsv.size() - 1; k++) {
+                    ll beg = cutsv[k];
+                    ll end = cutsv[k + 1] - 1;
+                    ll obeg = beg;
+                    ll oend = end;
+                    if (beg < c.cond_v) {
+                        beg += c.val;
+                        end += c.val;
+                    }
+                    if (beg >= i && end <= j) {
+                        ths.emplace_back(obeg, oend);
+                    }
+                }
+            } else if (c.cond ==  GT && c.op == MINUS) {
+                ll ni = c.val - j;
+                ll nj = c.val - i;
+                set<ll> cuts;
+                cuts.insert(ni);
+                cuts.insert(nj + 1);
+                cuts.insert(i);
+                cuts.insert(j + 1);
+                cuts.insert(c.cond_v + 1);
+                vector<ll> cutsv(cuts.begin(), cuts.end());
+                for (int k = 0; k < cutsv.size() - 1; k++) {
+                    ll beg = cutsv[k];
+                    ll end = cutsv[k + 1] - 1;
+                    ll obeg = beg;
+                    ll oend = end;
+                    if (beg > c.cond_v) {
+                        beg = c.val - oend;
+                        end = c.val - obeg;
+                    }
+                    if (beg >= i && end <= j) {
+                        ths.emplace_back(obeg, oend);
+                    }
+                }
+            } else if (c.cond == LT && c.op == MINUS) {
+                ll ni = c.val - j;
+                ll nj = c.val - i;
+                set<ll> cuts;
+                cuts.insert(ni);
+                cuts.insert(nj + 1);
+                cuts.insert(i);
+                cuts.insert(j + 1);
+                cuts.insert(c.cond_v);
+                vector<ll> cutsv(cuts.begin(), cuts.end());
+                for (int k = 0; k < cutsv.size() - 1; k++) {
+                    ll beg = cutsv[k];
+                    ll end = cutsv[k + 1] - 1;
+                    ll obeg = beg;
+                    ll oend = end;
+                    if (beg < c.cond_v) {
+                        beg = c.val - oend;
+                        end = c.val - obeg;
+                    }
+                    if (beg >= i && end <= j) {
+                        ths.emplace_back(obeg, oend);
+                    }
+                }
+            }
+        }
+        sort(ths.begin(), ths.end());
+        ths = coagulate(ths);
+    }
+    ll res = 0;
+    for (const auto& [i, j]: ths) {
+        res += j - i + 1;
+    }
+    cout << res << endl;
+}
+
 int main() {
     regex r_plus("^acc = acc \\+ ([-]?\\d+)$");
     regex r_minus("^acc = ([-]?\\d+) - acc$");
@@ -84,5 +213,5 @@ int main() {
         }
     }
 
-    p1();
+    p2();
 }
