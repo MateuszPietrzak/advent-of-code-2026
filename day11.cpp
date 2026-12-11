@@ -80,93 +80,24 @@ void p2() {
                 ths.emplace_back(i - c.val, j - c.val);
             } else if (c.cond == NONE && c.op == MINUS) {
                 ths.emplace_back(c.val - j, c.val - i);
-            } else if (c.cond ==  GT && c.op == PLUS) {
-                ll ni = i - c.val;
-                ll nj = j - c.val;
+            } else {
+                ll ni = c.op == PLUS ? i - c.val : c.val - j;
+                ll nj = c.op == PLUS ? j - c.val : c.val - i;
                 set<ll> cuts;
                 cuts.insert(ni);
                 cuts.insert(nj + 1);
                 cuts.insert(i);
                 cuts.insert(j + 1);
-                cuts.insert(c.cond_v + 1);
+                cuts.insert(c.cond == GT ? c.cond_v + 1 : c.cond_v);
                 vector<ll> cutsv(cuts.begin(), cuts.end());
                 for (int k = 0; k < cutsv.size() - 1; k++) {
                     ll beg = cutsv[k];
                     ll end = cutsv[k + 1] - 1;
                     ll obeg = beg;
                     ll oend = end;
-                    if (beg > c.cond_v) {
-                        beg += c.val;
-                        end += c.val;
-                    }
-                    if (beg >= i && end <= j) {
-                        ths.emplace_back(obeg, oend);
-                    }
-                }
-            } else if (c.cond == LT && c.op == PLUS) {
-                ll ni = i - c.val;
-                ll nj = j - c.val;
-                set<ll> cuts;
-                cuts.insert(ni);
-                cuts.insert(nj + 1);
-                cuts.insert(i);
-                cuts.insert(j + 1);
-                cuts.insert(c.cond_v);
-                vector<ll> cutsv(cuts.begin(), cuts.end());
-                for (int k = 0; k < cutsv.size() - 1; k++) {
-                    ll beg = cutsv[k];
-                    ll end = cutsv[k + 1] - 1;
-                    ll obeg = beg;
-                    ll oend = end;
-                    if (beg < c.cond_v) {
-                        beg += c.val;
-                        end += c.val;
-                    }
-                    if (beg >= i && end <= j) {
-                        ths.emplace_back(obeg, oend);
-                    }
-                }
-            } else if (c.cond ==  GT && c.op == MINUS) {
-                ll ni = c.val - j;
-                ll nj = c.val - i;
-                set<ll> cuts;
-                cuts.insert(ni);
-                cuts.insert(nj + 1);
-                cuts.insert(i);
-                cuts.insert(j + 1);
-                cuts.insert(c.cond_v + 1);
-                vector<ll> cutsv(cuts.begin(), cuts.end());
-                for (int k = 0; k < cutsv.size() - 1; k++) {
-                    ll beg = cutsv[k];
-                    ll end = cutsv[k + 1] - 1;
-                    ll obeg = beg;
-                    ll oend = end;
-                    if (beg > c.cond_v) {
-                        beg = c.val - oend;
-                        end = c.val - obeg;
-                    }
-                    if (beg >= i && end <= j) {
-                        ths.emplace_back(obeg, oend);
-                    }
-                }
-            } else if (c.cond == LT && c.op == MINUS) {
-                ll ni = c.val - j;
-                ll nj = c.val - i;
-                set<ll> cuts;
-                cuts.insert(ni);
-                cuts.insert(nj + 1);
-                cuts.insert(i);
-                cuts.insert(j + 1);
-                cuts.insert(c.cond_v);
-                vector<ll> cutsv(cuts.begin(), cuts.end());
-                for (int k = 0; k < cutsv.size() - 1; k++) {
-                    ll beg = cutsv[k];
-                    ll end = cutsv[k + 1] - 1;
-                    ll obeg = beg;
-                    ll oend = end;
-                    if (beg < c.cond_v) {
-                        beg = c.val - oend;
-                        end = c.val - obeg;
+                    if (c.cond == GT ? beg > c.cond_v : beg < c.cond_v) {
+                        beg = c.op == PLUS ? obeg + c.val : c.val - oend;
+                        end = c.op == PLUS ? oend + c.val : c.val - obeg;
                     }
                     if (beg >= i && end <= j) {
                         ths.emplace_back(obeg, oend);
