@@ -3,8 +3,8 @@
 using namespace std;
 typedef unsigned long long llu;
 
-#define N 4
-#define HALF_N 2
+#define N 18
+#define HALF_N 9
 
 struct Room {
     char label;
@@ -112,7 +112,6 @@ llu dfs_rec(const vector<string>& map, ::map<char, Dists>& dsts, int i, int j, i
 
     llu res = numeric_limits<llu>::max();
 
-
     if (pi + 1 == i) {
         // From N
         if (j > 0 && dsts[cur].wn != numeric_limits<llu>::max()) {
@@ -183,11 +182,9 @@ void p1() {
             dfs(rooms[l].mun, N, HALF_N, -100, -100, HALF_N, N, 0)
         };
         dists[l] = ds;
-        cout << "room_" << l << ": " << dists[l].ns << " " << dists[l].we << " " << dists[l].wn << " " << dists[l].ws << " " << dists[l].ne << " " << dists[l].se << endl;
     }
-    cout << "------" << endl;
 
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 9; i++) {
         map<char, Dists> r_dists;
         auto& prev_d = i == 0 ? dists : rec_dists[i - 1];
         for (const auto& [l, r]: rooms) {
@@ -200,13 +197,10 @@ void p1() {
                 dfs_rec(rooms[l].rec, prev_d, N, HALF_N, N+1, HALF_N, HALF_N, N, 0)
             };
             r_dists[l] = ds;
-            cout << "room_" << l << ": " << r_dists[l].ns << " " << r_dists[l].we << " " << r_dists[l].wn << " " << r_dists[l].ws << " " << r_dists[l].ne << " " << r_dists[l].se << endl;
         }
-        cout << "------" << endl;
         rec_dists.push_back(std::move(r_dists));
     }
 
-    //cout << dists['T'].we << endl;
     cout << rec_dists[rec_dists.size() - 1]['T'].we - 0 << endl;
 }
 
@@ -235,10 +229,5 @@ int main() {
         };
     }
 
-    for (const auto& [k, v]: rooms) {
-        print_room(v);
-    }
-
     p1();
-
 }
